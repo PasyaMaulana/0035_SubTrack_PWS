@@ -1,0 +1,13 @@
+# dependency
+node_modules/
+
+# environment
+.env
+
+# file arsip dan log
+*.zip
+*.rar
+*.log
+
+# hasil coverage test
+coverage/
