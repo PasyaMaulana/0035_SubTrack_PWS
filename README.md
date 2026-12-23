@@ -1,0 +1,120 @@
+# SubTrack API (PWS)
+
+REST API untuk mencatat langganan digital dan mengelola patungan. Project Akhir Pengembangan Web Service (PWS) 2026, individu.
+
+Backend ini dikembangkan dari backend [SubTrack PAM](https://github.com/PasyaMaulana/0035_API_SubTrack). Fiturnya mengikuti SRS SubTrack, dengan database PostgreSQL, pemisahan lapisan service dan repository, dokumentasi Swagger, dan deployment ke Vercel.
+
+| | |
+|---|---|
+| Nama | Pasya Achmadinedja Maulana |
+| NIM | 20240140035 |
+| Kelas | B |
+| Link API (Vercel) | _menyusul_ |
+| Swagger UI | _menyusul_ (`/api-docs`) |
+| ERD | _menyusul_ |
+| Use Case Diagram | _menyusul_ |
+
+## Teknologi
+
+| Kebutuhan | Teknologi |
+|---|---|
+| Server | Node.js, Express 5 |
+| Database dan ORM | PostgreSQL, Sequelize, sequelize-cli |
+| Validasi | Zod |
+| Keamanan | JWT (access dan refresh token), bcrypt |
+| Dokumentasi | OpenAPI 3, Swagger UI |
+| Deployment | Vercel dan Supabase |
+
+## Struktur
+
+```
+src/
+  config/        konfigurasi database lokal dan cloud
+  routes/        definisi endpoint
+  middlewares/   autentikasi, role, validasi, error handler
+  controllers/   menerima request dan mengirim response
+  services/      logika bisnis
+  repositories/  query database
+  models/        model Sequelize dan relasi
+  validations/   schema Zod
+  docs/          dokumen OpenAPI
+  utils/         response, token, tanggal, query
+database/
+  migrations/    migration 6 tabel
+  seeders/       data awal
+```
+
+Alur request: routes → middleware → controller → service → repository → model → PostgreSQL.
+
+## Fitur
+
+- Autentikasi: register, login, rotasi refresh token, logout, profil
+- Role ADMIN dan USER
+- Lima fitur CRUDS: katalog layanan, langganan, pembayaran, grup patungan, anggota grup
+- Periode iuran baru dan dashboard sesuai role
+
+## Menjalankan di Lokal
+
+```bash
+npm install
+cp .env.example .env        # PowerShell: Copy-Item .env.example .env
+```
+
+Isi `DB_PASSWORD`, `JWT_ACCESS_SECRET`, dan `JWT_REFRESH_SECRET` di `.env`, lalu:
+
+```bash
+npx sequelize-cli db:create
+npx sequelize-cli db:migrate
+npx sequelize-cli db:seed:all
+npm run dev
+```
+
+- API: `http://localhost:3000/api/v1`
+- Swagger UI: `http://localhost:3000/api-docs`
+
+Akun demo:
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@subtrack.id | Admin123 |
+| User | user@subtrack.id | User1234 |
+
+## Penggunaan API
+
+1. Buka `/api-docs`, jalankan `POST /auth/login`, lalu salin `accessToken`.
+2. Klik **Authorize** dan tempel tokennya.
+3. Jalankan endpoint lain. Di Postman, kirim header `Authorization: Bearer <accessToken>`.
+
+| Metode | Endpoint | Keterangan | Akses |
+|---|---|---|---|
+| GET | `/health` | Cek server dan database | Publik |
+| POST | `/auth/register`, `/auth/login`, `/auth/refresh` | Daftar, login, perbarui token | Publik |
+| POST, GET | `/auth/logout`, `/auth/me` | Logout, data akun | Login |
+| GET | `/services`, `/services/:id` | Katalog layanan (`?q=`, `?category=`) | Login |
+| POST, PUT, DELETE | `/services`, `/services/:id` | Kelola katalog | Admin |
+| CRUDS | `/subscriptions` | Langganan (`?q=`, `?status=`) | Pemilik |
+| CRUDS | `/subscriptions/:subscriptionId/payments` | Pembayaran (`?q=`, `?month=YYYY-MM`) | Pemilik |
+| CRUDS | `/groups` | Grup patungan (`?q=`) | Pemilik |
+| POST | `/groups/:id/new-period` | Mulai periode iuran baru | Pemilik |
+| CRUDS | `/groups/:groupId/members` | Anggota (`?q=`, `?status=`) | Pemilik |
+| GET | `/dashboard` | Ringkasan sesuai role (`?days=`) | Login |
+
+Format response:
+
+```json
+{ "success": true, "message": "...", "data": {} }
+{ "success": false, "message": "...", "errors": [{ "field": "...", "message": "..." }] }
+```
+
+Status code: 200, 201, 400 (data tidak valid), 401 (belum login), 403 (role tidak sesuai), 404 (tidak ditemukan), 409 (data bentrok), 500 (kesalahan server).
+
+## Progress Mingguan
+
+### Minggu 1: 14 - 20 Desember 2026
+
+- **14 Desember**: setup project, instalasi dependency, contoh environment, dan konfigurasi PostgreSQL.
+
+### Minggu 2: 21 - 27 Desember 2026
+
+- **21 Desember**: migration 6 tabel, model dan relasi, error handler, serta autentikasi JWT dengan rotasi refresh token.
+- **23 Desember**: perbaikan parser DECIMAL, seeder, validasi ID, lima fitur CRUDS, periode iuran baru, dashboard, dokumentasi Swagger di `/api-docs`, dan konfigurasi database cloud.
