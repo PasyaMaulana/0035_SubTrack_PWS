@@ -1,8 +1,11 @@
 require('dotenv').config({ quiet: true });
 const pg = require('pg');
+const { DataTypes } = require('sequelize');
 
-pg.types.setTypeParser(20, (value) => parseInt(value, 10));
-pg.types.setTypeParser(1700, (value) => parseFloat(value));
+// PostgreSQL mengembalikan BIGINT dan DECIMAL sebagai string, diubah menjadi angka.
+// DECIMAL diatur lewat Sequelize karena Sequelize memakai parser DECIMAL miliknya sendiri.
+pg.types.setTypeParser(20, (value) => parseInt(value, 10)); // BIGINT
+DataTypes.postgres.DECIMAL.parse = (value) => parseFloat(value); // DECIMAL
 
 const config = {
   username: process.env.DB_USER,
