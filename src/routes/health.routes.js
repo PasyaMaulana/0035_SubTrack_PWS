@@ -10,8 +10,8 @@ router.get('/', async (req, res) => {
     await sequelize.authenticate();
     return ok(res, 'Server dan database berjalan', { database: sequelize.getDatabaseName() });
   } catch (err) {
-    console.error(err);
-    return fail(res, 'Database tidak terhubung', 503);
+    console.error('Health check gagal:', err.message); // detail hanya dicatat di server
+    return fail(res, 'Database tidak terhubung', 500);
   }
 });
 
