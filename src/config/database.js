@@ -7,7 +7,8 @@ const { DataTypes } = require('sequelize');
 pg.types.setTypeParser(20, (value) => parseInt(value, 10)); // BIGINT
 DataTypes.postgres.DECIMAL.parse = (value) => parseFloat(value); // DECIMAL
 
-const config = {
+// Database lokal di laptop
+const local = {
   username: process.env.DB_USER,
   password: process.env.DB_PASSWORD || null,
   database: process.env.DB_NAME,
@@ -18,8 +19,14 @@ const config = {
   logging: false,
 };
 
-module.exports = {
-  development: config,
-  test: config,
-  production: config,
+// Database cloud (Supabase), dipakai saat berjalan di Vercel
+const production = {
+  use_env_variable: 'POSTGRES_URL',
+  dialect: 'postgres',
+  timezone: '+07:00',
+  logging: false,
+  dialectOptions: { ssl: { require: true, rejectUnauthorized: false } },
+  pool: { max: 3, min: 0, idle: 10000 }, // kecil karena Vercel bisa menjalankan banyak instance
 };
+
+module.exports = { development: local, test: local, production };
