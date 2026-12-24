@@ -9,8 +9,8 @@ Backend ini dikembangkan dari backend [SubTrack PAM](https://github.com/PasyaMau
 | Nama | Pasya Achmadinedja Maulana |
 | NIM | 20240140035 |
 | Kelas | B |
-| Link API (Vercel) | _menyusul_ |
-| Swagger UI | _menyusul_ (`/api-docs`) |
+| Link API (Vercel) | https://0035-sub-track-pws.vercel.app/api/v1/health |
+| Swagger UI | https://0035-sub-track-pws.vercel.app/api-docs |
 | ERD | _menyusul_ |
 | Use Case Diagram | _menyusul_ |
 
@@ -72,7 +72,20 @@ npm run dev
 - API: `http://localhost:3000/api/v1`
 - Swagger UI: `http://localhost:3000/api-docs`
 
-Akun demo:
+## Deployment
+
+API berjalan di Vercel dengan database PostgreSQL dari Supabase (Vercel Storage).
+
+- Base URL: `https://0035-sub-track-pws.vercel.app/api/v1`
+- Environment variable di Vercel: `POSTGRES_URL` (otomatis dari Storage), `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES`, `JWT_REFRESH_EXPIRES`
+- Membuat tabel dan data awal di database cloud (isi `POSTGRES_URL` di `.env` lebih dulu):
+
+```bash
+npx sequelize-cli db:migrate --env production
+npx sequelize-cli db:seed:all --env production
+```
+
+## Akun Demo
 
 | Role | Email | Password |
 |---|---|---|
@@ -81,7 +94,7 @@ Akun demo:
 
 ## Penggunaan API
 
-1. Buka `/api-docs`, jalankan `POST /auth/login`, lalu salin `accessToken`.
+1. Buka [Swagger UI](https://0035-sub-track-pws.vercel.app/api-docs), jalankan `POST /auth/login`, lalu salin `accessToken`.
 2. Klik **Authorize** dan tempel tokennya.
 3. Jalankan endpoint lain. Di Postman, kirim header `Authorization: Bearer <accessToken>`.
 
@@ -118,3 +131,4 @@ Status code: 200, 201, 400 (data tidak valid), 401 (belum login), 403 (role tida
 
 - **21 Desember**: migration 6 tabel, model dan relasi, error handler, serta autentikasi JWT dengan rotasi refresh token.
 - **23 Desember**: perbaikan parser DECIMAL, seeder, validasi ID, lima fitur CRUDS, periode iuran baru, dashboard, dokumentasi Swagger di `/api-docs`, dan konfigurasi database cloud.
+- **24 Desember**: deployment ke Vercel dengan database Supabase, termasuk perbaikan koneksi SSL.
