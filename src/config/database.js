@@ -19,6 +19,12 @@ const local = {
   logging: false,
 };
 
+// URL dari Vercel Storage berakhiran "?sslmode=require&...", yang menimpa pengaturan ssl di bawah
+// dan membuat koneksi gagal. Bagian setelah "?" dibuang, SSL tetap aktif lewat dialectOptions.
+if (process.env.POSTGRES_URL) {
+  process.env.POSTGRES_URL = process.env.POSTGRES_URL.split('?')[0];
+}
+
 // Database cloud (Supabase), dipakai saat berjalan di Vercel
 const production = {
   use_env_variable: 'POSTGRES_URL',
