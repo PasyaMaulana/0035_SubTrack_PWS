@@ -30,7 +30,14 @@ app.use('/api/v1/dashboard', dashboardRoutes);
 app.use('/api/v1/chat', chatRoutes);
 
 // Frontend. Di Vercel folder public/ disajikan langsung oleh Vercel, bukan lewat Express
-app.use(express.static(path.join(__dirname, '..', 'public')));
+const publicDir = path.join(__dirname, '..', 'public');
+app.use(express.static(publicDir));
+
+// Alamat halaman web dijawab dengan index.html, lalu halamannya ditampilkan JavaScript.
+// Di Vercel aturan yang sama ada di vercel.json.
+app.get([/^\/(dashboard|langganan|patungan|katalog)$/, /^\/(langganan|patungan)\/\d+$/], (req, res) =>
+  res.sendFile('index.html', { root: publicDir })
+);
 
 // Route yang tidak terdaftar
 app.use((req, res) => fail(res, 'Endpoint tidak ditemukan', 404));

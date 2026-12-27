@@ -49,7 +49,7 @@ function billCalendar(bills) {
 function billsPanel(bills) {
   return panel(
     `Tagihan ${DAYS} hari ke depan`,
-    { className: 'span-all', action: link('#/langganan', 'Semua langganan') },
+    { className: 'span-all', action: link('/langganan', 'Semua langganan') },
     billCalendar(bills),
     bills.length
       ? h(
@@ -62,7 +62,7 @@ function billsPanel(bills) {
               avatar(bill.service_name),
               h(
                 'a',
-                { class: 'bill-name', href: `#/langganan/${bill.id}` },
+                { class: 'bill-name', href: `/langganan/${bill.id}` },
                 h('strong', {}, bill.service_name),
                 h('span', { class: 'muted' }, bill.plan_name)
               ),
@@ -106,7 +106,7 @@ function userDashboard({ spending, subscriptions, groups, upcoming_bills: bills 
       { class: 'side-stack' },
       panel(
         'Langganan',
-        { action: link('#/langganan', 'Lihat') },
+        { action: link('/langganan', 'Lihat') },
         h(
           'dl',
           { class: 'figures' },
@@ -117,7 +117,7 @@ function userDashboard({ spending, subscriptions, groups, upcoming_bills: bills 
       ),
       panel(
         'Patungan',
-        { action: link('#/patungan', 'Lihat') },
+        { action: link('/patungan', 'Lihat') },
         h(
           'dl',
           { class: 'figures' },
@@ -149,7 +149,7 @@ function adminDashboard({ totals, popular_services: popular }) {
     ),
     panel(
       'Layanan paling banyak dipakai',
-      { className: 'span-all', action: link('#/katalog', 'Kelola katalog') },
+      { className: 'span-all', action: link('/katalog', 'Kelola katalog') },
       popular.length
         ? bars(
             popular.map((s) => ({

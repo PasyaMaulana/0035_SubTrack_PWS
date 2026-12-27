@@ -1,4 +1,5 @@
 import { api } from '../api.js';
+import { navigate } from '../router.js';
 import {
   h,
   load,
@@ -111,7 +112,7 @@ export function subscriptionsPage() {
           cell: (s) =>
             h(
               'a',
-              { class: 'row-link', href: `#/langganan/${s.id}` },
+              { class: 'row-link', href: `/langganan/${s.id}` },
               avatar(s.service.name),
               h('span', { class: 'stack' }, h('strong', {}, s.service.name), h('span', { class: 'muted' }, s.plan_name))
             ),
@@ -244,7 +245,7 @@ export function subscriptionDetailPage(id) {
       onConfirm: async () => {
         await api('DELETE', path);
         toast('Langganan dihapus');
-        window.location.hash = '#/langganan';
+        navigate('/langganan');
       },
     });
 
@@ -253,7 +254,7 @@ export function subscriptionDetailPage(id) {
   const render = (sub, { total, payments }) => [
     pageHead(sub.service.name, {
       subtitle: sub.plan_name,
-      back: { href: '#/langganan', label: 'Langganan' },
+      back: { href: '/langganan', label: 'Langganan' },
       actions: [
         button('Ubah', () => open(sub, reload), { iconName: 'edit' }),
         button('Hapus', () => removeSubscription(sub), { iconName: 'trash' }),

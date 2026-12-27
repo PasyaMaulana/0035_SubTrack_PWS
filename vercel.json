@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/:page(dashboard|langganan|patungan|katalog)", "destination": "/index.html" },
+    { "source": "/:page(langganan|patungan)/:id(\\d+)", "destination": "/index.html" }
+  ]
+}

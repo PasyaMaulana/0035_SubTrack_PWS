@@ -1,4 +1,5 @@
 import { api } from '../api.js';
+import { navigate } from '../router.js';
 import {
   h,
   load,
@@ -93,7 +94,7 @@ const open = (group, onSaved) => openForm(group, onSaved).catch((err) => toast(e
 const groupCard = (group) =>
   h(
     'a',
-    { class: 'group-card', href: `#/patungan/${group.id}` },
+    { class: 'group-card', href: `/patungan/${group.id}` },
     h(
       'div',
       { class: 'group-title' },
@@ -230,7 +231,7 @@ export function groupDetailPage(id) {
       onConfirm: async () => {
         await api('DELETE', path);
         toast('Grup dihapus');
-        window.location.hash = '#/patungan';
+        navigate('/patungan');
       },
     });
 
@@ -240,7 +241,7 @@ export function groupDetailPage(id) {
     return [
       pageHead(group.name, {
         subtitle: `${group.service.name}, ${LABELS[group.billing_cycle].toLowerCase()}, jatuh tempo tanggal ${group.due_day}`,
-        back: { href: '#/patungan', label: 'Patungan' },
+        back: { href: '/patungan', label: 'Patungan' },
         actions: [
           button('Ubah', () => open(group, reload), { iconName: 'edit' }),
           button('Hapus', () => removeGroup(group), { iconName: 'trash' }),

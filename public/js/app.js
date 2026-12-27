@@ -1,6 +1,7 @@
 import { session, signOut } from './api.js';
 import { h, button, iconButton, emptyState } from './ui.js';
 import { icon } from './icons.js';
+import { navigate } from './router.js';
 import { chatWidget } from './chat.js';
 import { playSplash } from './splash.js';
 import { loginPage } from './pages/login.js';
@@ -37,7 +38,7 @@ function setMenu(open) {
 const brand = () =>
   h(
     'a',
-    { class: 'brand', href: '#/dashboard' },
+    { class: 'brand', href: '/dashboard' },
     h('span', { class: 'brand-mark' }, h('img', { src: '/img/logo.svg', alt: '', width: 36, height: 36 })),
     'SubTrack'
   );
@@ -68,7 +69,7 @@ function buildLayout() {
         'nav',
         { 'aria-label': 'Menu utama' },
         MENU.filter((item) => item.roles.includes(user.role)).map((item) =>
-          h('a', { href: `#/${item.path}`, 'data-path': item.path }, icon(item.iconName), item.label)
+          h('a', { href: `/${item.path}`, 'data-path': item.path }, icon(item.iconName), item.label)
         )
       ),
       h(
@@ -91,13 +92,13 @@ function buildLayout() {
   app.replaceChildren(layout);
 }
 
-// Alamat halaman: #/langganan atau #/langganan/1
+// Alamat halaman: /langganan atau /langganan/1. Alamat baru ditambahkan juga di src/app.js dan vercel.json.
 function route() {
   if (!session.get()) return showLogin();
   if (!layout) buildLayout();
   document.querySelectorAll('dialog').forEach((dialog) => dialog.close());
 
-  const [path = '', id] = window.location.hash.replace(/^#\/?/, '').split('/');
+  const [path = '', id] = window.location.pathname.slice(1).split('/');
   const { role } = session.get().user;
   const item = MENU.find((menu) => menu.path === (path || 'dashboard') && menu.roles.includes(role));
   const showDetail = item?.detail && /^\d+$/.test(id || '');
@@ -110,7 +111,7 @@ function route() {
         emptyState(
           'Halaman tidak ditemukan',
           'Pilih menu yang tersedia.',
-          h('a', { class: 'btn btn-primary', href: '#/dashboard' }, 'Ke dashboard')
+          h('a', { class: 'btn btn-primary', href: '/dashboard' }, 'Ke dashboard')
         ),
       ];
   main.replaceChildren(h('div', { class: 'page' }, content));
@@ -131,15 +132,15 @@ function showLogin(notice) {
   app.replaceChildren(
     loginPage({
       notice,
-      onSuccess: () => {
-        window.history.replaceState(null, '', '#/dashboard');
-        route();
-      },
+      onSuccess: () => navigate('/dashboard', { replace: true }),
     })
   );
 }
 
-window.addEventListener('hashchange', route);
+window.addEventListener('navigate', route);
+window.addEventListener('popstate', route); // tombol kembali dan maju browser
 window.addEventListener('session-expired', () => showLogin('Sesi berakhir, silakan masuk lagi'));
+// Link lama yang masih memakai # tetap bisa dibuka
+if (window.location.hash.startsWith('#/')) window.history.replaceState(null, '', window.location.hash.slice(1));
 route();
 if (!session.get()) playSplash(); // hanya saat web baru dibuka, bukan setelah keluar akun

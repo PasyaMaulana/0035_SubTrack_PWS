@@ -76,6 +76,19 @@ describe('Integration: dashboard', () => {
   });
 });
 
+describe('Integration: halaman web', () => {
+  it.each(['/', '/dashboard', '/langganan', '/langganan/1', '/patungan/1', '/katalog'])('%s menampilkan web (200)', async (path) => {
+    const res = await request(app).get(path);
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('<title>SubTrack</title>');
+  });
+
+  it('alamat lain tetap 404', async () => {
+    expect((await request(app).get('/tidak-ada')).status).toBe(404);
+    expect((await request(app).get('/langganan/abc')).status).toBe(404);
+  });
+});
+
 describe('Integration: dokumentasi Swagger', () => {
   it('halaman dan dokumen OpenAPI bisa dibuka', async () => {
     const page = await request(app).get('/api-docs');
