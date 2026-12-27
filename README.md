@@ -22,7 +22,7 @@ Backend ini dikembangkan dari backend [SubTrack PAM](https://github.com/PasyaMau
 | Database dan ORM | PostgreSQL, Sequelize, sequelize-cli |
 | Validasi | Zod |
 | Keamanan | JWT (access dan refresh token), bcrypt |
-| Chatbot | Gemini API, OpenRouter sebagai cadangan |
+| Chatbot | Gemini API |
 | Dokumentasi | OpenAPI 3, Swagger UI |
 | Deployment | Vercel dan Supabase |
 
@@ -62,7 +62,7 @@ npm install
 cp .env.example .env        # PowerShell: Copy-Item .env.example .env
 ```
 
-Isi `DB_PASSWORD`, `JWT_ACCESS_SECRET`, dan `JWT_REFRESH_SECRET` di `.env`. Untuk chatbot, isi `GEMINI_API_KEY` atau `OPENROUTER_API_KEY`. Setelah itu:
+Isi `DB_PASSWORD`, `JWT_ACCESS_SECRET`, dan `JWT_REFRESH_SECRET` di `.env`. Untuk chatbot, isi `GEMINI_API_KEY`. Setelah itu:
 
 ```bash
 npx sequelize-cli db:create
@@ -79,7 +79,7 @@ npm run dev
 API berjalan di Vercel dengan database PostgreSQL dari Supabase (Vercel Storage).
 
 - Base URL: `https://0035-sub-track-pws.vercel.app/api/v1`
-- Environment variable di Vercel: `POSTGRES_URL` (otomatis dari Storage), `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES`, `JWT_REFRESH_EXPIRES`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`
+- Environment variable di Vercel: `POSTGRES_URL` (otomatis dari Storage), `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES`, `JWT_REFRESH_EXPIRES`, `GEMINI_API_KEY`, `GEMINI_MODEL`
 - Membuat tabel dan data awal di database cloud (isi `POSTGRES_URL` di `.env` lebih dulu):
 
 ```bash
@@ -135,4 +135,4 @@ Status code: 200, 201, 400 (data tidak valid), 401 (belum login), 403 (role tida
 - **21 Desember**: migration 6 tabel, model dan relasi, error handler, serta autentikasi JWT dengan rotasi refresh token.
 - **23 Desember**: perbaikan parser DECIMAL, seeder, validasi ID, lima fitur CRUDS, periode iuran baru, dashboard, dokumentasi Swagger di `/api-docs`, dan konfigurasi database cloud.
 - **24 Desember**: deployment ke Vercel dengan database Supabase, termasuk perbaikan koneksi SSL.
-- **27 Desember**: backend chatbot Asisten SubTrack di `/api/v1/chat`, dengan Gemini sebagai penyedia utama dan OpenRouter sebagai cadangan.
+- **27 Desember**: backend chatbot Asisten SubTrack di `/api/v1/chat` dengan Gemini API.

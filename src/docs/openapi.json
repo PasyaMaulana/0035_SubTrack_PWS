@@ -2981,7 +2981,7 @@
             }
           },
           "503": {
-            "description": "Semua penyedia AI gagal atau API key belum diisi",
+            "description": "Chatbot sedang tidak tersedia",
             "content": {
               "application/json": {
                 "schema": {

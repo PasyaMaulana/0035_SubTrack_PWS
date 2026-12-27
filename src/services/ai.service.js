@@ -1,14 +1,15 @@
 const AppError = require('../utils/AppError');
-const providers = require('../config/ai');
+const gemini = require('../config/ai');
 
 const TIMEOUT_MS = 20000;
 
-// Mengirim pesan ke satu penyedia AI dan mengambil teks jawabannya
-async function requestProvider(provider, messages) {
-  const response = await fetch(provider.url, {
+async function requestGemini(messages) {
+  if (!gemini.apiKey) throw new Error('GEMINI_API_KEY belum diisi');
+
+  const response = await fetch(gemini.url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${provider.apiKey}` },
-    body: JSON.stringify({ model: provider.model, messages, temperature: 0.3, max_tokens: 1500 }),
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${gemini.apiKey}` },
+    body: JSON.stringify({ model: gemini.model, messages, temperature: 0.3, max_tokens: 1500 }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`status ${response.status}`);
@@ -19,16 +20,14 @@ async function requestProvider(provider, messages) {
   return reply;
 }
 
-// Mencoba setiap penyedia sampai ada yang menjawab
+// Mengirim percakapan ke Gemini, semua kegagalan menjadi 503
 async function complete(messages) {
-  for (const provider of providers) {
-    try {
-      return await requestProvider(provider, messages);
-    } catch (err) {
-      console.error(`Chatbot: ${provider.name} gagal (${err.message})`); // detail hanya dicatat di server
-    }
+  try {
+    return await requestGemini(messages);
+  } catch (err) {
+    console.error('Chatbot gagal:', err.message); // detail hanya dicatat di server
+    throw new AppError('Chatbot sedang tidak tersedia, coba lagi nanti', 503);
   }
-  throw new AppError('Chatbot sedang tidak tersedia, coba lagi nanti', 503);
 }
 
 module.exports = { complete };
