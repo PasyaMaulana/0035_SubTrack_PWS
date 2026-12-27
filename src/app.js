@@ -8,10 +8,15 @@ const groupRoutes = require('./routes/group.routes');
 const dashboardRoutes = require('./routes/dashboard.routes');
 const chatRoutes = require('./routes/chat.routes');
 const errorHandler = require('./middlewares/errorHandler');
+const { apiLimiter } = require('./middlewares/rateLimit');
 const { fail } = require('./utils/response');
 
 const app = express();
 
+// Di Vercel request datang lewat proxy, IP asli pengunjung diambil dari header proxy
+if (process.env.VERCEL) app.set('trust proxy', 1);
+
+app.use('/api/v1', apiLimiter);
 app.use(express.json());
 
 app.use('/api-docs', docsRoutes);
