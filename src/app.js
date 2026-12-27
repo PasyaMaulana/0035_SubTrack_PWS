@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const docsRoutes = require('./routes/docs.routes');
 const healthRoutes = require('./routes/health.routes');
@@ -27,6 +28,9 @@ app.use('/api/v1/subscriptions', subscriptionRoutes);
 app.use('/api/v1/groups', groupRoutes);
 app.use('/api/v1/dashboard', dashboardRoutes);
 app.use('/api/v1/chat', chatRoutes);
+
+// Frontend. Di Vercel folder public/ disajikan langsung oleh Vercel, bukan lewat Express
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
 // Route yang tidak terdaftar
 app.use((req, res) => fail(res, 'Endpoint tidak ditemukan', 404));

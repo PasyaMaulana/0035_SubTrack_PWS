@@ -10,6 +10,7 @@ Backend ini dikembangkan dari backend [SubTrack PAM](https://github.com/PasyaMau
 | NIM | 20240140035 |
 | Kelas | B |
 | Link API (Vercel) | https://0035-sub-track-pws.vercel.app/api/v1/health |
+| Web | https://0035-sub-track-pws.vercel.app |
 | Swagger UI | https://0035-sub-track-pws.vercel.app/api-docs |
 | ERD | _menyusul_ |
 | Use Case Diagram | _menyusul_ |
@@ -23,6 +24,7 @@ Backend ini dikembangkan dari backend [SubTrack PAM](https://github.com/PasyaMau
 | Validasi | Zod |
 | Keamanan | JWT (access dan refresh token), bcrypt |
 | Chatbot | Gemini API |
+| Frontend | HTML, CSS, JavaScript (tanpa framework) |
 | Upload file | Multer, Supabase Storage |
 | Rate limiting | express-rate-limit |
 | Pengujian | Jest, Supertest |
@@ -46,6 +48,10 @@ src/
 database/
   migrations/    migration 6 tabel
   seeders/       data awal
+public/
+  index.html     halaman web
+  css/, fonts/, img/
+  js/            api, chat, komponen, dan halaman (pages/)
 tests/
   fixtures/      data contoh dan mock database
   unit/          fungsi dan query
@@ -79,6 +85,7 @@ npx sequelize-cli db:seed:all
 npm run dev
 ```
 
+- Web: `http://localhost:3000`
 - API: `http://localhost:3000/api/v1`
 - Swagger UI: `http://localhost:3000/api-docs`
 
@@ -170,3 +177,4 @@ Status code: 200, 201, 400 (data tidak valid), 401 (belum login), 403 (role tida
   - Rate limiting untuk API, login, dan chatbot.
   - Unit test dan integration test dengan Jest dan Supertest.
   - Upload bukti pembayaran dengan Multer dan Supabase Storage.
+  - Tampilan web: login, dashboard, langganan, patungan, katalog, dan bubble chat Asisten SubTrack.

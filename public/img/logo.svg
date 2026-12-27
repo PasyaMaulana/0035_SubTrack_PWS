@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="SubTrack">
+  <title>SubTrack</title>
+  <g fill="none" stroke-width="13">
+    <path d="M64.00 32.00A16 16 0 0 0 50.50 16.20" stroke="#8FB4F5"/>
+    <path d="M45.50 16.20A16 16 0 0 0 32.20 29.50" stroke="#DCE9FB"/>
+    <path d="M32.20 34.50A16 16 0 0 0 48.00 48.00A16 16 0 0 1 63.80 61.50" stroke="#DCE9FB"/>
+    <path d="M63.80 66.50A16 16 0 0 1 50.50 79.80" stroke="#DCE9FB"/>
+    <path d="M45.50 79.80A16 16 0 0 1 32.00 64.00" stroke="#7FDDB8"/>
+  </g>
+</svg>
