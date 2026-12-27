@@ -12,8 +12,8 @@ Backend ini dikembangkan dari backend [SubTrack PAM](https://github.com/PasyaMau
 | Link API (Vercel) | https://0035-sub-track-pws.vercel.app/api/v1/health |
 | Web | https://0035-sub-track-pws.vercel.app |
 | Swagger UI | https://0035-sub-track-pws.vercel.app/api-docs |
-| ERD | _menyusul_ |
-| Use Case Diagram | _menyusul_ |
+| ERD | https://docs.google.com/document/d/1nYqGeWxZ65W9qmTsE6TQnhc4KEJAezuucp5oO250TkE/edit?usp=sharing |
+| Use Case Diagram | https://docs.google.com/document/d/1nYqGeWxZ65W9qmTsE6TQnhc4KEJAezuucp5oO250TkE/edit?usp=sharing |
 
 ## Teknologi
 
