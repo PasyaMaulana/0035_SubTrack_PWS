@@ -23,6 +23,8 @@ Backend ini dikembangkan dari backend [SubTrack PAM](https://github.com/PasyaMau
 | Validasi | Zod |
 | Keamanan | JWT (access dan refresh token), bcrypt |
 | Chatbot | Gemini API |
+| Rate limiting | express-rate-limit |
+| Pengujian | Jest, Supertest |
 | Dokumentasi | OpenAPI 3, Swagger UI |
 | Deployment | Vercel dan Supabase |
 
@@ -32,7 +34,7 @@ Backend ini dikembangkan dari backend [SubTrack PAM](https://github.com/PasyaMau
 src/
   config/        konfigurasi database lokal dan cloud
   routes/        definisi endpoint
-  middlewares/   autentikasi, role, validasi, error handler
+  middlewares/   autentikasi, role, validasi, rate limiting, error handler
   controllers/   menerima request dan mengirim response
   services/      logika bisnis
   repositories/  query database
@@ -43,6 +45,10 @@ src/
 database/
   migrations/    migration 6 tabel
   seeders/       data awal
+tests/
+  fixtures/      data contoh dan mock database
+  unit/          fungsi dan query
+  integration/   endpoint lewat Supertest
 ```
 
 Alur request: routes → middleware → controller → service → repository → model → PostgreSQL.
@@ -73,6 +79,27 @@ npm run dev
 
 - API: `http://localhost:3000/api/v1`
 - Swagger UI: `http://localhost:3000/api-docs`
+
+## Pengujian
+
+```bash
+npm test                  # semua test
+npm run test:unit         # unit test saja
+npm run test:integration  # integration test saja
+npm run test:coverage     # test beserta laporan coverage
+```
+
+Database dan Gemini diganti tiruan (mock), jadi test bisa dijalankan tanpa PostgreSQL dan tanpa memakai kuota Gemini. Route, middleware, controller, service, dan repository yang diuji tetap kode asli.
+
+## Rate Limiting
+
+| Berlaku untuk | Batas |
+|---|---|
+| Semua endpoint `/api/v1` | 100 request per menit per IP |
+| `POST /auth/login` | 10 percobaan gagal per 15 menit per IP |
+| `POST /chat` | 10 pesan per menit per akun |
+
+Request yang melewati batas dibalas status 429.
 
 ## Deployment
 
@@ -122,7 +149,7 @@ Format response:
 { "success": false, "message": "...", "errors": [{ "field": "...", "message": "..." }] }
 ```
 
-Status code: 200, 201, 400 (data tidak valid), 401 (belum login), 403 (role tidak sesuai), 404 (tidak ditemukan), 409 (data bentrok), 500 (kesalahan server), 503 (chatbot tidak tersedia).
+Status code: 200, 201, 400 (data tidak valid), 401 (belum login), 403 (role tidak sesuai), 404 (tidak ditemukan), 409 (data bentrok), 429 (terlalu banyak request), 500 (kesalahan server), 503 (chatbot tidak tersedia).
 
 ## Progress Mingguan
 
@@ -135,4 +162,7 @@ Status code: 200, 201, 400 (data tidak valid), 401 (belum login), 403 (role tida
 - **21 Desember**: migration 6 tabel, model dan relasi, error handler, serta autentikasi JWT dengan rotasi refresh token.
 - **23 Desember**: perbaikan parser DECIMAL, seeder, validasi ID, lima fitur CRUDS, periode iuran baru, dashboard, dokumentasi Swagger di `/api-docs`, dan konfigurasi database cloud.
 - **24 Desember**: deployment ke Vercel dengan database Supabase, termasuk perbaikan koneksi SSL.
-- **27 Desember**: backend chatbot Asisten SubTrack di `/api/v1/chat` dengan Gemini API.
+- **27 Desember**:
+  - Backend chatbot Asisten SubTrack di `/api/v1/chat` dengan Gemini API.
+  - Rate limiting untuk API, login, dan chatbot.
+  - Unit test dan integration test dengan Jest dan Supertest.
