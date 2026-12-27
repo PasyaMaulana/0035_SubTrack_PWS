@@ -6,6 +6,7 @@ const serviceRoutes = require('./routes/service.routes');
 const subscriptionRoutes = require('./routes/subscription.routes');
 const groupRoutes = require('./routes/group.routes');
 const dashboardRoutes = require('./routes/dashboard.routes');
+const chatRoutes = require('./routes/chat.routes');
 const errorHandler = require('./middlewares/errorHandler');
 const { fail } = require('./utils/response');
 
@@ -20,6 +21,7 @@ app.use('/api/v1/services', serviceRoutes);
 app.use('/api/v1/subscriptions', subscriptionRoutes);
 app.use('/api/v1/groups', groupRoutes);
 app.use('/api/v1/dashboard', dashboardRoutes);
+app.use('/api/v1/chat', chatRoutes);
 
 // Route yang tidak terdaftar
 app.use((req, res) => fail(res, 'Endpoint tidak ditemukan', 404));

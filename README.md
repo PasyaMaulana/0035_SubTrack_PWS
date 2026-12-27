@@ -22,6 +22,7 @@ Backend ini dikembangkan dari backend [SubTrack PAM](https://github.com/PasyaMau
 | Database dan ORM | PostgreSQL, Sequelize, sequelize-cli |
 | Validasi | Zod |
 | Keamanan | JWT (access dan refresh token), bcrypt |
+| Chatbot | Gemini API, OpenRouter sebagai cadangan |
 | Dokumentasi | OpenAPI 3, Swagger UI |
 | Deployment | Vercel dan Supabase |
 
@@ -52,6 +53,7 @@ Alur request: routes → middleware → controller → service → repository �
 - Role ADMIN dan USER
 - Lima fitur CRUDS: katalog layanan, langganan, pembayaran, grup patungan, anggota grup
 - Periode iuran baru dan dashboard sesuai role
+- Chatbot Asisten SubTrack yang menjawab dari data milik pengguna (hanya membaca)
 
 ## Menjalankan di Lokal
 
@@ -60,7 +62,7 @@ npm install
 cp .env.example .env        # PowerShell: Copy-Item .env.example .env
 ```
 
-Isi `DB_PASSWORD`, `JWT_ACCESS_SECRET`, dan `JWT_REFRESH_SECRET` di `.env`, lalu:
+Isi `DB_PASSWORD`, `JWT_ACCESS_SECRET`, dan `JWT_REFRESH_SECRET` di `.env`. Untuk chatbot, isi `GEMINI_API_KEY` atau `OPENROUTER_API_KEY`. Setelah itu:
 
 ```bash
 npx sequelize-cli db:create
@@ -77,7 +79,7 @@ npm run dev
 API berjalan di Vercel dengan database PostgreSQL dari Supabase (Vercel Storage).
 
 - Base URL: `https://0035-sub-track-pws.vercel.app/api/v1`
-- Environment variable di Vercel: `POSTGRES_URL` (otomatis dari Storage), `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES`, `JWT_REFRESH_EXPIRES`
+- Environment variable di Vercel: `POSTGRES_URL` (otomatis dari Storage), `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES`, `JWT_REFRESH_EXPIRES`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`
 - Membuat tabel dan data awal di database cloud (isi `POSTGRES_URL` di `.env` lebih dulu):
 
 ```bash
@@ -111,6 +113,7 @@ npx sequelize-cli db:seed:all --env production
 | POST | `/groups/:id/new-period` | Mulai periode iuran baru | Pemilik |
 | CRUDS | `/groups/:groupId/members` | Anggota (`?q=`, `?status=`) | Pemilik |
 | GET | `/dashboard` | Ringkasan sesuai role (`?days=`) | Login |
+| POST | `/chat` | Tanya Asisten SubTrack | Login |
 
 Format response:
 
@@ -119,7 +122,7 @@ Format response:
 { "success": false, "message": "...", "errors": [{ "field": "...", "message": "..." }] }
 ```
 
-Status code: 200, 201, 400 (data tidak valid), 401 (belum login), 403 (role tidak sesuai), 404 (tidak ditemukan), 409 (data bentrok), 500 (kesalahan server).
+Status code: 200, 201, 400 (data tidak valid), 401 (belum login), 403 (role tidak sesuai), 404 (tidak ditemukan), 409 (data bentrok), 500 (kesalahan server), 503 (chatbot tidak tersedia).
 
 ## Progress Mingguan
 
@@ -132,3 +135,4 @@ Status code: 200, 201, 400 (data tidak valid), 401 (belum login), 403 (role tida
 - **21 Desember**: migration 6 tabel, model dan relasi, error handler, serta autentikasi JWT dengan rotasi refresh token.
 - **23 Desember**: perbaikan parser DECIMAL, seeder, validasi ID, lima fitur CRUDS, periode iuran baru, dashboard, dokumentasi Swagger di `/api-docs`, dan konfigurasi database cloud.
 - **24 Desember**: deployment ke Vercel dengan database Supabase, termasuk perbaikan koneksi SSL.
+- **27 Desember**: backend chatbot Asisten SubTrack di `/api/v1/chat`, dengan Gemini sebagai penyedia utama dan OpenRouter sebagai cadangan.
