@@ -24,11 +24,13 @@
   },
   "homepage": "https://github.com/PasyaMaulana/0035_SubTrack_PWS#readme",
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "bcrypt": "^6.0.0",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
     "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
     "pg": "^8.23.1",
     "pg-hstore": "^2.3.4",
     "sequelize": "^6.37.8",

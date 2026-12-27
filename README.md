@@ -23,6 +23,7 @@ Backend ini dikembangkan dari backend [SubTrack PAM](https://github.com/PasyaMau
 | Validasi | Zod |
 | Keamanan | JWT (access dan refresh token), bcrypt |
 | Chatbot | Gemini API |
+| Upload file | Multer, Supabase Storage |
 | Rate limiting | express-rate-limit |
 | Pengujian | Jest, Supertest |
 | Dokumentasi | OpenAPI 3, Swagger UI |
@@ -59,6 +60,7 @@ Alur request: routes → middleware → controller → service → repository �
 - Role ADMIN dan USER
 - Lima fitur CRUDS: katalog layanan, langganan, pembayaran, grup patungan, anggota grup
 - Periode iuran baru dan dashboard sesuai role
+- Upload bukti pembayaran (JPG, PNG, PDF maksimal 2 MB) ke Supabase Storage
 - Chatbot Asisten SubTrack yang menjawab dari data milik pengguna (hanya membaca)
 
 ## Menjalankan di Lokal
@@ -68,7 +70,7 @@ npm install
 cp .env.example .env        # PowerShell: Copy-Item .env.example .env
 ```
 
-Isi `DB_PASSWORD`, `JWT_ACCESS_SECRET`, dan `JWT_REFRESH_SECRET` di `.env`. Untuk chatbot, isi `GEMINI_API_KEY`. Setelah itu:
+Isi `DB_PASSWORD`, `JWT_ACCESS_SECRET`, dan `JWT_REFRESH_SECRET` di `.env`. Untuk chatbot, isi `GEMINI_API_KEY`. Untuk upload bukti, isi `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY`, lalu buat bucket private `payment-proofs` di Supabase Storage. Setelah itu:
 
 ```bash
 npx sequelize-cli db:create
@@ -106,7 +108,7 @@ Request yang melewati batas dibalas status 429.
 API berjalan di Vercel dengan database PostgreSQL dari Supabase (Vercel Storage).
 
 - Base URL: `https://0035-sub-track-pws.vercel.app/api/v1`
-- Environment variable di Vercel: `POSTGRES_URL` (otomatis dari Storage), `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES`, `JWT_REFRESH_EXPIRES`, `GEMINI_API_KEY`, `GEMINI_MODEL`
+- Environment variable di Vercel: `POSTGRES_URL` (otomatis dari Storage), `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES`, `JWT_REFRESH_EXPIRES`, `GEMINI_API_KEY`, `GEMINI_MODEL`, serta `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` (otomatis dari Storage)
 - Membuat tabel dan data awal di database cloud (isi `POSTGRES_URL` di `.env` lebih dulu):
 
 ```bash
@@ -136,6 +138,7 @@ npx sequelize-cli db:seed:all --env production
 | POST, PUT, DELETE | `/services`, `/services/:id` | Kelola katalog | Admin |
 | CRUDS | `/subscriptions` | Langganan (`?q=`, `?status=`) | Pemilik |
 | CRUDS | `/subscriptions/:subscriptionId/payments` | Pembayaran (`?q=`, `?month=YYYY-MM`) | Pemilik |
+| POST, GET | `/subscriptions/:subscriptionId/payments/:id/proof` | Upload dan lihat bukti (form-data, field `proof`) | Pemilik |
 | CRUDS | `/groups` | Grup patungan (`?q=`) | Pemilik |
 | POST | `/groups/:id/new-period` | Mulai periode iuran baru | Pemilik |
 | CRUDS | `/groups/:groupId/members` | Anggota (`?q=`, `?status=`) | Pemilik |
@@ -149,7 +152,7 @@ Format response:
 { "success": false, "message": "...", "errors": [{ "field": "...", "message": "..." }] }
 ```
 
-Status code: 200, 201, 400 (data tidak valid), 401 (belum login), 403 (role tidak sesuai), 404 (tidak ditemukan), 409 (data bentrok), 429 (terlalu banyak request), 500 (kesalahan server), 503 (chatbot tidak tersedia).
+Status code: 200, 201, 400 (data tidak valid), 401 (belum login), 403 (role tidak sesuai), 404 (tidak ditemukan), 409 (data bentrok), 429 (terlalu banyak request), 500 (kesalahan server), 503 (chatbot atau penyimpanan file tidak tersedia).
 
 ## Progress Mingguan
 
@@ -166,3 +169,4 @@ Status code: 200, 201, 400 (data tidak valid), 401 (belum login), 403 (role tida
   - Backend chatbot Asisten SubTrack di `/api/v1/chat` dengan Gemini API.
   - Rate limiting untuk API, login, dan chatbot.
   - Unit test dan integration test dengan Jest dan Supertest.
+  - Upload bukti pembayaran dengan Multer dan Supabase Storage.

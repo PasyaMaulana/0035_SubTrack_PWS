@@ -31,4 +31,16 @@ async function remove(req, res) {
   return ok(res, 'Catatan pembayaran berhasil dihapus');
 }
 
-module.exports = { list, detail, create, update, remove };
+// POST /api/v1/subscriptions/:subscriptionId/payments/:id/proof (form-data, field "proof")
+async function uploadProof(req, res) {
+  const payment = await paymentService.uploadProof(req.user, req.params.subscriptionId, req.params.id, req.file);
+  return ok(res, 'Bukti pembayaran berhasil diupload', payment);
+}
+
+// GET /api/v1/subscriptions/:subscriptionId/payments/:id/proof
+async function proof(req, res) {
+  const data = await paymentService.getProof(req.user, req.params.subscriptionId, req.params.id);
+  return ok(res, 'Link bukti pembayaran berhasil dibuat', data);
+}
+
+module.exports = { list, detail, create, update, remove, uploadProof, proof };
